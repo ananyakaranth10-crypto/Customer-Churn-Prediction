@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock title %} · Churn Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">📡</span>
+      <span>
+        <span class="brand-text">Churn Console</span><br>
+        <span class="brand-sub">AI-Powered Customer Retention System</span>
+      </span>
+    </a>
+    <span class="user-pill">👤 User</span>
+  </header>
+
+  {% block body %}{% endblock body %}
+
+  <footer class="footer">
+    <div class="footer-stats">
+      <span class="stat-chip"><span class="icon">🤖</span> Model: <strong>{{ model_name }}</strong></span>
+      <span class="stat-chip"><span class="icon">📊</span> Accuracy: <strong>{{ accuracy }}</strong></span>
+      <span class="stat-chip"><span class="icon">📁</span> Dataset: <strong>{{ dataset_name }}</strong></span>
+      <span class="stat-chip"><span class="icon">⚡</span> Built with <strong>{{ framework }} &amp; {{ libraries }}</strong></span>
+    </div>
+    <div class="footer-tags">
+      <span class="tag">{{ dataset_name }} Dataset</span>
+      <span class="tag">{{ model_name }}</span>
+      <span class="tag">{{ language }}</span>
+      <span class="tag">{{ framework }}</span>
+      {% for lib in libraries.split(', ') %}<span class="tag">{{ lib }}</span>{% endfor %}
+    </div>
+    <div class="footer-copy">© 2026</div>
+  </footer>
+
+</body>
+</html>

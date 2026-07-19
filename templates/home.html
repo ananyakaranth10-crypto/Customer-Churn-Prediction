@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}Predict{% endblock title %}
+{% block body %}
+
+<div class="hero">
+  <div class="eyebrow">Single customer analysis</div>
+  <h1>Predict customer churn before it happens.</h1>
+  <p>Analyze customer profile using machine learning.</p>
+  <div class="hero-stats">
+    <span class="hero-stat">🟢 Accuracy {{ accuracy }}</span>
+    <span class="hero-stat">🤖 {{ model_name }}</span>
+    <span class="hero-stat">📁 {{ dataset_name }}</span>
+  </div>
+</div>
+
+<form class="console" action="/" method="POST">
+
+  <div class="top-grid">
+
+    <!-- Customer profile -->
+    <div class="card">
+      <div class="card-title"><span class="icon">👤</span> Customer profile</div>
+      <div class="field-grid">
+
+        <div class="field">
+          <label for="query4">Gender</label>
+          <select id="query4" name="query4">
+            <option value="Male" {% if query4|default('Male') == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if query4|default('Male') == 'Female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="query1">Senior citizen</label>
+          <select id="query1" name="query1">
+            <option value="0" {% if query1|default('0') == '0' %}selected{% endif %}>No</option>
+            <option value="1" {% if query1|default('0') == '1' %}selected{% endif %}>Yes</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="query5">Partner</label>
+          <select id="query5" name="query5">
+            <option value="Yes" {% if query5|default('Yes') == 'Yes' %}selected{% endif %}>Yes</option>
+            <option value="No" {% if query5|default('Yes') == 'No' %}selected{% endif %}>No</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="query6">Dependents</label>
+          <select id="query6" name="query6">
+            <option value="Yes" {% if query6|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+            <option value="No" {% if query6|default('No') == 'No' %}selected{% endif %}>No</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Prediction panel -->
+    <aside class="card predict-panel">
+      <div class="card-title"><span class="icon">📈</span> Prediction dashboard</div>
+
+      {% if churn is defined %}
+
+        <div class="verdict-block {{ 'risk' if churn else 'stable' }}">
+          <span class="dot">{{ '🔴' if churn else '🟢' }}</span>
+          {{ 'Customer will churn' if churn else 'Customer will stay' }}
+        </div>
+
+        <div class="stat-block">
+          <div class="stat-label">Confidence</div>
+          <div class="stat-value {{ 'risk' if churn else 'stable' }}">{{ confidence }}%</div>
+          <div class="bar-track">
+            <div class="bar-fill {{ 'risk' if churn else 'stable' }}" style="width: {{ confidence }}%;"></div>
+          </div>
+        </div>
+
+        <div class="stat-block">
+          <div class="stat-label">Risk level</div>
+          <span class="risk-pill {{ risk_level }}">{{ risk_level }}</span>
+        </div>
+
+        <div class="stat-block">
+          <div class="stat-label">Probability</div>
+          <div class="model-name">{{ risk_percent }}% chance of churn</div>
+        </div>
+
+        <div class="stat-block">
+          <div class="stat-label">Model</div>
+          <div class="model-name">{{ model_name }}</div>
+        </div>
+
+      {% else %}
+
+        <div class="predict-empty">
+          <span class="predict-empty-icon">🔍</span>
+          <p>Fill in the form below and click Predict Churn to see this customer's result here.</p>
+        </div>
+
+      {% endif %}
+
+    </aside>
+
+  </div>
+
+  <!-- Internet & services -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🌐</span> Internet &amp; services</div>
+    <div class="field-grid field-grid-3">
+
+      <div class="field">
+        <label for="query7">📞 Phone service</label>
+        <select id="query7" name="query7">
+          <option value="Yes" {% if query7|default('Yes') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query7|default('Yes') == 'No' %}selected{% endif %}>No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query8">Multiple lines</label>
+        <select id="query8" name="query8">
+          <option value="Yes" {% if query8|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query8|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No phone service" {% if query8|default('No') == 'No phone service' %}selected{% endif %}>No phone service</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query9">Internet service</label>
+        <select id="query9" name="query9">
+          <option value="DSL" {% if query9|default('DSL') == 'DSL' %}selected{% endif %}>DSL</option>
+          <option value="Fiber optic" {% if query9|default('DSL') == 'Fiber optic' %}selected{% endif %}>Fiber optic</option>
+          <option value="No" {% if query9|default('DSL') == 'No' %}selected{% endif %}>None</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query10">🛡 Online security</label>
+        <select id="query10" name="query10">
+          <option value="Yes" {% if query10|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query10|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No internet service" {% if query10|default('No') == 'No internet service' %}selected{% endif %}>No internet service</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query11">Online backup</label>
+        <select id="query11" name="query11">
+          <option value="Yes" {% if query11|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query11|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No internet service" {% if query11|default('No') == 'No internet service' %}selected{% endif %}>No internet service</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query12">Device protection</label>
+        <select id="query12" name="query12">
+          <option value="Yes" {% if query12|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query12|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No internet service" {% if query12|default('No') == 'No internet service' %}selected{% endif %}>No internet service</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query13">Tech support</label>
+        <select id="query13" name="query13">
+          <option value="Yes" {% if query13|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query13|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No internet service" {% if query13|default('No') == 'No internet service' %}selected{% endif %}>No internet service</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query14">📺 Streaming TV</label>
+        <select id="query14" name="query14">
+          <option value="Yes" {% if query14|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query14|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No internet service" {% if query14|default('No') == 'No internet service' %}selected{% endif %}>No internet service</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query15">Streaming movies</label>
+        <select id="query15" name="query15">
+          <option value="Yes" {% if query15|default('No') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query15|default('No') == 'No' %}selected{% endif %}>No</option>
+          <option value="No internet service" {% if query15|default('No') == 'No internet service' %}selected{% endif %}>No internet service</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Billing information -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💳</span> Billing information</div>
+    <div class="field-grid field-grid-3">
+
+      <div class="field">
+        <label for="query16">Contract</label>
+        <select id="query16" name="query16">
+          <option value="Month-to-month" {% if query16|default('Month-to-month') == 'Month-to-month' %}selected{% endif %}>Month-to-month</option>
+          <option value="One year" {% if query16|default('Month-to-month') == 'One year' %}selected{% endif %}>One year</option>
+          <option value="Two year" {% if query16|default('Month-to-month') == 'Two year' %}selected{% endif %}>Two year</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query18">Payment method</label>
+        <select id="query18" name="query18">
+          <option value="Electronic check" {% if query18|default('Electronic check') == 'Electronic check' %}selected{% endif %}>Electronic check</option>
+          <option value="Mailed check" {% if query18|default('Electronic check') == 'Mailed check' %}selected{% endif %}>Mailed check</option>
+          <option value="Bank transfer (automatic)" {% if query18|default('Electronic check') == 'Bank transfer (automatic)' %}selected{% endif %}>Bank transfer (automatic)</option>
+          <option value="Credit card (automatic)" {% if query18|default('Electronic check') == 'Credit card (automatic)' %}selected{% endif %}>Credit card (automatic)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query17">Paperless billing</label>
+        <select id="query17" name="query17">
+          <option value="Yes" {% if query17|default('Yes') == 'Yes' %}selected{% endif %}>Yes</option>
+          <option value="No" {% if query17|default('Yes') == 'No' %}selected{% endif %}>No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="query19">Tenure</label>
+        <div class="numfield">
+          <input type="number" id="query19" name="query19" min="1" max="500" value="{{ query19|default('1') }}" required>
+          <span class="unit">months</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="query2">Monthly charges</label>
+        <div class="numfield">
+          <input type="number" id="query2" name="query2" min="0" step="0.01" max="999999999" value="{{ query2|default('70.00') }}" required>
+          <span class="unit">USD</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="query3">Total charges</label>
+        <div class="numfield">
+          <input type="number" id="query3" name="query3" min="0" step="0.01" max="999999999" value="{{ query3|default('70.00') }}" required>
+          <span class="unit">USD</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <span class="stat-chip"><span class="icon">📁</span> <strong>{{ dataset_name }}</strong></span>
+    <span class="stat-chip"><span class="icon">🤖</span> <strong>{{ model_name }}</strong></span>
+    <span class="stat-chip"><span class="icon">📊</span> Accuracy <strong>{{ accuracy }}</strong></span>
+  </div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" type="submit">
+      🔍 Predict Customer Churn
+    </button>
+  </div>
+
+</form>
+
+{% endblock body %}
